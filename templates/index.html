@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fraud Guard - Live Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Fraud Guard Live</h1>
+        
+        <div class="dashboard">
+            <div class="log-section">
+                <h3>Live Transcript</h3>
+                <div id="transcript-log" class="log-box"></div>
+            </div>
+
+            <div class="alert-section">
+                <h3>System Verdict</h3>
+                <div id="verdict-card" class="card neutral">
+                    <h2 id="verdict-status">WAITING...</h2>
+                    <p id="verdict-reasons">Start speaking to analyze...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var socket = io();
+
+        socket.on('new_analysis', function(data) {
+            // 1. Update Transcript Log
+            const log = document.getElementById('transcript-log');
+            log.innerHTML += `<p><strong>You:</strong> ${data.text}</p>`;
+            log.scrollTop = log.scrollHeight; // Auto-scroll
+
+            // 2. Update Verdict Card
+            const card = document.getElementById('verdict-card');
+            const status = document.getElementById('verdict-status');
+            const reasons = document.getElementById('verdict-reasons');
+
+            status.innerText = data.analysis.verdict;
+            reasons.innerText = data.analysis.reasons;
+
+            if (data.analysis.verdict === "YES") {
+                card.className = "card danger";
+            } else {
+                card.className = "card safe";
+            }
+        });
+    </script>
+</body>
+</html>
